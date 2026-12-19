@@ -10,7 +10,7 @@
 #include "graphics/view/PlanarReflection.h"
 #include "graphics/view/StageMonitor.h"
 #include "scene/interface/BaseScene.h"
-#include "stage/StageManager.h"
+#include "level/LevelManager.h"
 
 /**
  * @brief 描画とシーケンサの新機能を1画面でまとめて目視確認するためのデバッグシーン。
@@ -26,11 +26,9 @@ public:
 	void CommonUpdate() override;
 	void Draw3D() override;
 	void Draw2D() override;
-	void DrawGBuffer() override;
-	void DrawShadow() override;
 	void DrawImGui() override;
 	// ステージ（3D 文字・カメラ・モニター）を保存していなければ、シーンの切り替え前に確認を出す
-	bool HasUnsavedChanges() const override { return stageManager_ && stageManager_->IsDirty(); }
+	bool HasUnsavedChanges() const override;
 
 protected:
 	void OnFinalize() override;
@@ -74,7 +72,6 @@ private:
 	// 3D 空間の文字の見本。Text3DRenderer には非所有で登録している
 	std::unique_ptr<KCE::TextMesh3D> stageText_;
 	// ステージ由来の物を所有し、Text3DRenderer より先に登録解除する
-	std::unique_ptr<KCE::StageManager> stageManager_;
 	// 見本の出入りを回すための経過（フレーム数ベース。デバッグ用なので実時間には合わせない）
 	float stageTextTime_ = 0.0f;
 	// 見本を自動で出入りさせるか。シーケンサの Text3D トラックを試すときはオフにする

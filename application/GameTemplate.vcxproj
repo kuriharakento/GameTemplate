@@ -109,6 +109,14 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+  </ItemGroup>
+  <ItemGroup>
+  </ItemGroup>
+  <ItemGroup>
+  </ItemGroup>
+  <ItemGroup>
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\engine\externals\DirectXTex\DirectXTex_Desktop_2022_Win10.vcxproj">
       <Project>{371b9fa9-4c90-4ac6-a123-aced756d6c77}</Project>
     </ProjectReference>
@@ -122,10 +130,8 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
   <ItemGroup>
     <ClCompile Include="gameobject\component\action\common\PhysicsComponent.cpp" />
     <ClCompile Include="gameobject\component\action\common\StatusComponent.cpp" />
-    <ClCompile Include="resources\LoadGameResources.cpp" />
     <ClCompile Include="input\GameInput.cpp" />
     <ClCompile Include="MyGame.cpp" />
-    <ClCompile Include="scene\debug\ParticleTestScene.cpp" />
     <ClCompile Include="scene\debug\DebugScene.cpp" />
     <ClCompile Include="scene\debug\LiveEditScene.cpp" />
     <ClCompile Include="main.cpp" />
@@ -133,15 +139,18 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="gameobject\GameObjectTag.h" />
+    <ClInclude Include="event\Event.h" />
     <ClInclude Include="input\GameInput.h" />
+    <ClInclude Include="input\SensorNames.h" />
     <ClInclude Include="MyGame.h" />
     <ClInclude Include="collision\CollisionLayer.h" />
     <ClInclude Include="gameobject\component\action\common\PhysicsComponent.h" />
     <ClInclude Include="gameobject\component\action\common\StatusComponent.h" />
-    <ClInclude Include="scene\debug\ParticleTestScene.h" />
     <ClInclude Include="scene\debug\DebugScene.h" />
     <ClInclude Include="scene\debug\LiveEditScene.h" />
     <ClInclude Include="scene\play\title\TitleScene.h" />
+  </ItemGroup>
+  <ItemGroup>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

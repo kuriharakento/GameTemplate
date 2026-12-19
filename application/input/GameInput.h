@@ -15,13 +15,10 @@ namespace KCE
  */
 enum class GameAction
 {
-	MoveForward,
-	MoveBack,
-	MoveLeft,
-	MoveRight,
-	Jump,
-	Attack,
+	Push,
+	Slap,
 	Pause,
+	Select,
 	Count
 };
 
@@ -50,7 +47,8 @@ struct InputBinding
 		Gamepad,            // code は XINPUT_GAMEPAD_*
 		Mouse,              // code はボタン番号（0:左、1:中、2:右）
 		GamepadStickPlus,   // code は GamepadAxis。スティックがプラス方向へ倒された時に押下扱い
-		GamepadStickMinus   // code は GamepadAxis。スティックがマイナス方向へ倒された時に押下扱い
+		GamepadStickMinus,  // code は GamepadAxis。スティックがマイナス方向へ倒された時に押下扱い
+		Sensor              // code は使わない。sensorName の値が threshold 以上の時に押下扱い（KCE::SensorInput）
 	};
 
 	// GamepadStickPlus/Minus で使うスティック軸
@@ -63,7 +61,26 @@ struct InputBinding
 	};
 
 	Device device;
-	uint32_t code;
+	uint32_t code = 0;
+
+	// Sensor で使う。名前は GameTemplate::SensorName の定数を渡す（文字列の中身は持たないので、寿命の長いものに限る）
+	const char* sensorName = nullptr;
+	// Sensor で使う。この値以上で押下扱い。0 / 1 のスイッチなら 0.5 のままでよい
+	float threshold = 0.5f;
+
+	/**
+	 * @brief センサー用の割り当てを作る。
+	 * @param name センサーの名前（GameTemplate::SensorName の定数）
+	 * @param threshold この値以上で押下扱い
+	 * @return 割り当て
+	 */
+	static InputBinding FromSensor(const char* name, float threshold = 0.5f)
+	{
+		InputBinding binding{ Device::Sensor };
+		binding.sensorName = name;
+		binding.threshold = threshold;
+		return binding;
+	}
 };
 
 /**
@@ -164,7 +181,7 @@ public:
 	 * ロック中は (0,0) になる。
 	 * @return x: 右方向プラス、y: 前方向プラス。斜め入力は正規化される
 	 */
-	KCE::Vector2 GetMoveVector() const;
+	//KCE::Vector2 GetMoveVector() const;
 
 	/**
 	 * @brief ゲームパッドの振動を設定する。
@@ -191,7 +208,18 @@ public:
 	 */
 	bool IsLockedBy(InputLockReason reason) const;
 
+	/**
+	 * @brief マウスのボタンをアクションの入力として受けるか。既定は受ける
+	 * @details タイトルのように「スペースキー・自作コントローラーで遊ぶ」と説明している画面で、
+	 *          クリック（エディタの画面を触ったときも含む）で操作が進まないように切る。割り当て自体は消さない
+	 * @param enabled 受けるなら true
+	 */
+	void SetMouseEnabled(bool enabled) { mouseEnabled_ = enabled; }
+	bool IsMouseEnabled() const { return mouseEnabled_; }
+
 private:
+	// 偽の間は、マウスのボタンの割り当てを押されていない扱いにする
+	bool mouseEnabled_ = true;
 	friend std::unique_ptr<GameInput> std::make_unique<GameInput>();
 	GameInput() = default;
 
@@ -208,6 +236,12 @@ private:
 
 	/** @brief 既定のキーとボタンを割り当てる */
 	void SetDefaultBindings();
+
+	/** @brief センサーのしきい値をファイルから読む。ファイルや項目が無ければ既定値のまま */
+	void LoadThresholds();
+
+	/** @brief 今のセンサーのしきい値をファイルに書く。書けたら true */
+	bool SaveThresholds() const;
 
 	/** @brief 割り当てた入力のどれかが押されているか。ロックは見ない */
 	bool ReadRawPressed(GameAction action) const;
