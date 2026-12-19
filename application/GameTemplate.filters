@@ -46,12 +46,6 @@
       <Filter>gameobject\component\action\common</Filter>
     </ClCompile>
     <ClCompile Include="main.cpp" />
-    <ClCompile Include="resources\LoadGameResources.cpp">
-      <Filter>resources</Filter>
-    </ClCompile>
-    <ClCompile Include="scene\debug\ParticleTestScene.cpp">
-      <Filter>scene\debug</Filter>
-    </ClCompile>
     <ClCompile Include="scene\play\title\TitleScene.cpp">
       <Filter>scene\play\title</Filter>
     </ClCompile>
@@ -68,9 +62,6 @@
     </ClInclude>
     <ClInclude Include="gameobject\GameObjectTag.h">
       <Filter>gameobject</Filter>
-    </ClInclude>
-    <ClInclude Include="scene\debug\ParticleTestScene.h">
-      <Filter>scene\debug</Filter>
     </ClInclude>
     <ClInclude Include="scene\play\title\TitleScene.h">
       <Filter>scene\play\title</Filter>
@@ -91,20 +82,5 @@
     </FxCompile>
   </ItemGroup>
   <ItemGroup>
-    <None Include="Resources\shaders\Line.hlsli">
-      <Filter>Resources\shaders</Filter>
-    </None>
-    <None Include="Resources\shaders\Object3d.hlsli">
-      <Filter>Resources\shaders</Filter>
-    </None>
-    <None Include="Resources\shaders\Particle.hlsli">
-      <Filter>Resources\shaders</Filter>
-    </None>
-    <None Include="Resources\shaders\Skybox.hlsli">
-      <Filter>Resources\shaders</Filter>
-    </None>
-    <None Include="Resources\shaders\Sprite.hlsli">
-      <Filter>Resources\shaders</Filter>
-    </None>
   </ItemGroup>
 </Project>

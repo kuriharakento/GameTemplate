@@ -62,8 +62,9 @@
         { "type": "Drag", "version": 1, "min": 0.15, "max": 0.35 }
       ],
       "renderer": {
-        "type": "Sprite",
-        "texture": "./Resources/circle2.png",
+        "type": "Mesh",
+        "primitiveType": 0,
+        "texture": "./Resources/textures/effects/circle2.png",
         "blendMode": 0,
         "billboard": true,
         "use2DAlignment": false

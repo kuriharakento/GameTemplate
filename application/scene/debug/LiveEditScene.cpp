@@ -1,4 +1,5 @@
 #include "LiveEditScene.h"
+#include "manager/editor/EditorWidgets.h"
 
 #include <cmath>
 #include <numbers>
@@ -20,6 +21,7 @@
 #include "math/Frustum.h"
 #include "math/VectorColorCodes.h"
 #include "scene/manager/SceneManager.h"
+#include "level/LevelManager.h"
 #include "sequencer/editor/SequencerEditor.h"
 
 #ifdef USE_IMGUI
@@ -64,7 +66,7 @@ constexpr const char* kMonitorScreenModel = "plane";
 constexpr KCE::Vector3 kMonitorScreenPosition = { 0.0f, 2.4f, 9.0f };
 constexpr KCE::Vector3 kMonitorScreenScale = { 1.2f, 0.675f, 1.0f };
 // plane の表は +Z 向き。Y で半回転させて手前（カメラ側）に表を向ける。左右の反転もこれで直る
-constexpr KCE::Vector3 kMonitorScreenRotation = { 0.0f, std::numbers::pi_v<float>, 0.0f };
+constexpr KCE::Vector3 kMonitorScreenRotation = { 0.0f, 0.0f, 0.0f };
 constexpr KCE::Vector4 kMonitorScreenColor = { 1.0f, 1.0f, 1.0f, 1.0f };
 constexpr uint32_t kMonitorWidth = 480;
 constexpr uint32_t kMonitorHeight = 270;
@@ -98,8 +100,6 @@ constexpr KCE::Vector3 kDebugCameraPosition = { 0.0f, 8.0f, -18.0f };
 constexpr KCE::Vector3 kDebugCameraRotation = { 0.35f, 0.0f, 0.0f };
 
 // グリッド
-constexpr float kGridSize = 20.0f;
-constexpr float kGridSpacing = 1.0f;
 
 // フレームワークが持っているフォグ・ビームは、シーケンサのバインディング経由でしか取れない
 KCE::FogRenderer* GetFogRenderer()
@@ -137,6 +137,10 @@ constexpr const char* kSampleLine = "今日のステージ、最高だったよ�
 // 3D 空間の文字の見本（自作の文）。比較用キューブの上に浮かべる。
 // シーケンサの Text3D トラックの Target にこの名前を入れると動かせる
 constexpr const char* kStageTextName = "FeatureCheck_StageText";
+// 新しいステージ（モデルの配置）の名前。旧ステージの feature_check とはファイルを分ける
+constexpr const char* kModelStageName = "live_models";
+// 3D 文字・カメラ・モニターの配置。以前は別の仕組みが持っていた Level
+constexpr const char* kFeatureStageName = "feature_check";
 constexpr const char* kStageText = "ひかりのステージへ";
 constexpr KCE::Vector3 kStageTextPosition = { 0.0f, 3.4f, 1.0f };
 constexpr float kStageTextSize = 0.9f;
@@ -160,10 +164,20 @@ void HideTextSample()
 }
 } // namespace
 
+bool LiveEditScene::HasUnsavedChanges() const
+{
+	for (const char* name : { kFeatureStageName, kModelStageName })
+	{
+		const KCE::Level* stage = KCE::LevelManager::GetInstance()->Find(name);
+		if (stage && stage->IsDirty()) { return true; }
+	}
+	return false;
+}
+
 void LiveEditScene::Initialize()
 {
 #ifdef USE_IMGUI
-	KCE::DebugUIManager::GetInstance()->RegisterHierarchySection(this, "機能チェック", [this]() { this->DrawImGui(); });
+	KCE::DebugUIManager::GetInstance()->RegisterGameSection(this, "機能チェック", [this]() { this->DrawImGui(); });
 #endif
 
 	// 床
@@ -243,12 +257,21 @@ void LiveEditScene::Initialize()
 	{
 		text3D->Register(kStageTextName, stageText_.get());
 	}
-	stageManager_ = std::make_unique<KCE::StageManager>();
-	stageManager_->Initialize("feature_check", sceneManager_->GetText3D(), sceneManager_->GetCameraManager(),
-		sceneManager_->GetSubViewProvider(), sceneManager_->GetObject3dCommon(), sceneManager_->GetLightManager());
+	// 配置は LevelManager が読む。feature_check（3D 文字・カメラ・モニター）と、モデルの live_models を、別のステージとして開く
+	KCE::LevelManager::GetInstance()->Load(kModelStageName);
+	KCE::LevelManager::GetInstance()->Load(kFeatureStageName);
 	if (KCE::SequencerEditor::HasInstance())
 	{
-		KCE::SequencerEditor::GetInstance()->SetStageSaveCallback([this]() { return stageManager_ && stageManager_->SaveToFile(); });
+		// シーケンサの保存ボタンから、開いているステージもまとめて保存する
+		KCE::SequencerEditor::GetInstance()->SetStageSaveCallback([]()
+		{
+			bool saved = true;
+			for (const char* name : { kFeatureStageName, kModelStageName })
+			{
+				if (KCE::Level* stage = KCE::LevelManager::GetInstance()->Find(name)) { saved = stage->Save() && saved; }
+			}
+			return saved;
+		});
 	}
 
 	// 見渡せる位置から始める。視点はエンジンのデバッグカメラ（Scene の上で右ドラッグ + WASD）で動かす
@@ -404,7 +427,8 @@ void LiveEditScene::OnFinalize()
 		KCE::SequencerEditor::GetInstance()->SetStageSaveCallback({});
 	}
 	// ステージの文字を先に登録解除してから、コード直書きの見本を片付ける
-	stageManager_.reset();
+	KCE::LevelManager::GetInstance()->Unload(kFeatureStageName);
+	KCE::LevelManager::GetInstance()->Unload(kModelStageName);
 	if (auto* text3D = sceneManager_->GetText3D())
 	{
 		text3D->Unregister(stageText_.get());
@@ -465,10 +489,7 @@ void LiveEditScene::CommonUpdate()
 		}
 		stageMonitor_->Update();
 	}
-	if (stageManager_)
-	{
-		stageManager_->Update();
-	}
+	// ステージの更新（モニターなど）は、LevelManager が毎フレーム回す
 
 	if (showTextSample_)
 	{
@@ -494,33 +515,12 @@ void LiveEditScene::CommonUpdate()
 		params.reveal = local * kStageTextCharsPerSecond;
 		params.exit = (local - revealSeconds - kStageTextHoldSeconds) * kStageTextCharsPerSecond;
 	}
-
-	// GameObjectManager の更新はフレームワークから呼ばれないので、ここで回す
-	KCE::GameObjectManager::GetInstance()->Update();
 }
 
 void LiveEditScene::Draw3D()
 {
 	BaseScene::Draw3D();
 
-	KCE::LineManager::GetInstance()->DrawGrid(kGridSize, kGridSpacing, KCE::VectorColorCodes::White);
-
-	// Forward で描く不透明の GameObject（HDR キューブ）
-	KCE::GameObjectManager::GetInstance()->Draw3D(sceneManager_->GetCameraManager());
-}
-
-void LiveEditScene::DrawGBuffer()
-{
-	BaseScene::DrawGBuffer();
-
-	// Deferred で描く不透明の GameObject（床・比較用キューブ）
-	KCE::GameObjectManager::GetInstance()->DrawGBuffer(sceneManager_->GetCameraManager());
-}
-
-void LiveEditScene::DrawShadow()
-{
-	BaseScene::DrawShadow();
-	KCE::GameObjectManager::GetInstance()->DrawShadow();
 }
 
 void LiveEditScene::Draw2D()
@@ -533,7 +533,7 @@ void LiveEditScene::DrawImGui()
 	ImGui::TextWrapped("シーケンサで動かすときは、Timeline の Preview Object で FeatureCheck_* を選ぶ。");
 
 	ImGui::SeparatorText("半透明");
-	if (ImGui::SliderFloat("不透明度", &transparentAlpha_, 0.0f, 1.0f))
+	if (ImGui::SliderFloat(KCE::EditorWidgets::Property("不透明度"), &transparentAlpha_, 0.0f, 1.0f))
 	{
 		ApplyTransparentColors();
 	}
@@ -541,20 +541,20 @@ void LiveEditScene::DrawImGui()
 	ImGui::SeparatorText("大気");
 	if (auto* fog = GetFogRenderer())
 	{
-		ImGui::Checkbox("フォグ", &fog->GetSettings().enabled);
+		ImGui::Checkbox(KCE::EditorWidgets::Property("フォグ"), &fog->GetSettings().enabled);
 	}
 	if (auto* beam = GetBeamRenderer())
 	{
-		ImGui::Checkbox("ビーム", &beam->GetSettings().enabled);
+		ImGui::Checkbox(KCE::EditorWidgets::Property("ビーム"), &beam->GetSettings().enabled);
 	}
 
 	ImGui::SeparatorText("文字");
-	if (ImGui::Checkbox("文字のサンプル", &showTextSample_) && !showTextSample_)
+	if (ImGui::Checkbox(KCE::EditorWidgets::Property("文字のサンプル"), &showTextSample_) && !showTextSample_)
 	{
 		HideTextSample();
 	}
 	ImGui::TextDisabled("シーケンサの Text トラックを試すときはオフにする。");
-	ImGui::Checkbox("3D Text Demo", &animateStageText_);
+	ImGui::Checkbox(KCE::EditorWidgets::Property("3D Text Demo"), &animateStageText_);
 	ImGui::TextDisabled("Text3D トラックで動かすときはオフにして、Target に FeatureCheck_StageText を入れる。");
 	ImGui::TextDisabled("細かい値は Fog / Beam / Outline / PostProcess の各デバッグUIで調整する。");
 

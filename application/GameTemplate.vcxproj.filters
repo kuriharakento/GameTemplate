@@ -4,6 +4,9 @@
     <Filter Include="collision">
       <UniqueIdentifier>{238A5ECB-9EEC-A846-5837-2247AF29A414}</UniqueIdentifier>
     </Filter>
+    <Filter Include="event">
+      <UniqueIdentifier>{90631941-E692-552C-EA8B-E348E4D9260D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="gameobject">
       <UniqueIdentifier>{5242FE77-4E2F-0251-6545-8111A6DB2382}</UniqueIdentifier>
     </Filter>
@@ -18,9 +21,6 @@
     </Filter>
     <Filter Include="input">
       <UniqueIdentifier>{0A1B3CA4-3AA5-900C-8810-C06AB1FF3967}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="resources">
-      <UniqueIdentifier>{C758B555-82EF-6E0E-00E5-993B9E55D93B}</UniqueIdentifier>
     </Filter>
     <Filter Include="scene">
       <UniqueIdentifier>{4B607F1E-4186-DE5A-94E1-5FEF8627609B}</UniqueIdentifier>
@@ -47,16 +47,10 @@
       <Filter>input</Filter>
     </ClCompile>
     <ClCompile Include="main.cpp" />
-    <ClCompile Include="resources\LoadGameResources.cpp">
-      <Filter>resources</Filter>
-    </ClCompile>
     <ClCompile Include="scene\debug\DebugScene.cpp">
       <Filter>scene\debug</Filter>
     </ClCompile>
     <ClCompile Include="scene\debug\LiveEditScene.cpp">
-      <Filter>scene\debug</Filter>
-    </ClCompile>
-    <ClCompile Include="scene\debug\ParticleTestScene.cpp">
       <Filter>scene\debug</Filter>
     </ClCompile>
     <ClCompile Include="scene\play\title\TitleScene.cpp">
@@ -67,6 +61,9 @@
     <ClInclude Include="MyGame.h" />
     <ClInclude Include="collision\CollisionLayer.h">
       <Filter>collision</Filter>
+    </ClInclude>
+    <ClInclude Include="event\Event.h">
+      <Filter>event</Filter>
     </ClInclude>
     <ClInclude Include="gameobject\GameObjectTag.h">
       <Filter>gameobject</Filter>
@@ -80,13 +77,13 @@
     <ClInclude Include="input\GameInput.h">
       <Filter>input</Filter>
     </ClInclude>
+    <ClInclude Include="input\SensorNames.h">
+      <Filter>input</Filter>
+    </ClInclude>
     <ClInclude Include="scene\debug\DebugScene.h">
       <Filter>scene\debug</Filter>
     </ClInclude>
     <ClInclude Include="scene\debug\LiveEditScene.h">
-      <Filter>scene\debug</Filter>
-    </ClInclude>
-    <ClInclude Include="scene\debug\ParticleTestScene.h">
       <Filter>scene\debug</Filter>
     </ClInclude>
     <ClInclude Include="scene\play\title\TitleScene.h">

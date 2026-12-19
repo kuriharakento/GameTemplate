@@ -144,7 +144,7 @@
       ],
       "renderer": {
         "type": "Ribbon",
-        "texture": "./Resources/circle2.png",
+        "texture": "./Resources/textures/effects/circle2.png",
         "blendMode": 0,
         "billboard": true,
         "trailWidth": 0.25,

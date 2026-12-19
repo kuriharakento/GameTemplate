@@ -65,9 +65,8 @@ KentoCompoEngine
 
 | アクション | キーボード / マウス | ゲームパッド |
 |------------|---------------------|--------------|
-| 移動 | `W` `A` `S` `D` / 矢印キー | 十字ボタン |
-| ジャンプ | `Space` | A |
-| 攻撃 | `J` / 左クリック | X |
+| プッシュ（心臓マッサージ） | `Space` / `J` / 左クリック | A |
+| ビンタ | `LShift` / `K` / 右クリック | X |
 | ポーズ | `Esc` | START |
 
 キー配置は `application/input/GameInput.cpp` の `SetDefaultBindings` で変えられます。
